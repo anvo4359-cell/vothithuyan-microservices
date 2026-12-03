@@ -50,8 +50,7 @@ public class DataInitializer implements CommandLineRunner {
                     "Trân châu hoàng kim",
                     1,
                     new BigDecimal("43000"),
-                    new BigDecimal("43000"),
-                    order1
+                    new BigDecimal("43000")
             );
 
             OrderItem item2 = new OrderItem(
@@ -64,8 +63,7 @@ public class DataInitializer implements CommandLineRunner {
                     "Thạch củ năng ngũ sắc",
                     1,
                     new BigDecimal("40000"),
-                    new BigDecimal("40000"),
-                    order1
+                    new BigDecimal("40000")
             );
 
             order1.addItem(item1);
@@ -83,8 +81,7 @@ public class DataInitializer implements CommandLineRunner {
                     "100%",
                     "Trân châu hoàng kim",
                     2,
-                    new BigDecimal("35000"),
-                    cart
+                    new BigDecimal("35000")
             );
             cart.addItem(cartItem);
             cartRepository.save(cart);

@@ -9,5 +9,6 @@ public record ProductResponse(
     BigDecimal price,
     String imageUrl,
     Long categoryId,
-    String categoryName
+    String categoryName,
+    Boolean active
 ) {}

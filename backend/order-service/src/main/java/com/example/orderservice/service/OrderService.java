@@ -11,7 +11,6 @@ import com.example.orderservice.entity.OrderItem;
 import com.example.orderservice.exception.ResourceNotFoundException;
 import com.example.orderservice.repository.OrderRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -60,6 +59,7 @@ public class OrderService {
                 order.getTotalAmount(),
                 order.getStatus(),
                 order.getPaymentMethod(),
+                order.getCreatedAt(),
                 itemResponses
         );
     }
@@ -71,7 +71,7 @@ public class OrderService {
                 .toList();
     }
 
-    public OrderResponse getById(Long id) {
+    public OrderResponse getById(String id) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng với ID: " + id));
         return toOrderResponse(order);
@@ -109,10 +109,9 @@ public class OrderService {
      * 1. Tiếp nhận danh sách sản phẩm và số lượng từ OrderRequest.
      * 2. Gọi Menu/Product Service qua RestClient để lấy thông tin và đơn giá mới nhất.
      * 3. Tính thành tiền (subtotal) cho từng món và tổng tiền (totalAmount) của toàn bộ đơn hàng.
-     * 4. Lưu thông tin đơn hàng và chi tiết các món vào SQL Server.
+     * 4. Lưu thông tin đơn hàng và chi tiết các món vào MongoDB.
      * 5. Trả về kết quả thông qua OrderResponse.
      */
-    @Transactional
     public OrderResponse createOrder(OrderRequest request) {
         BigDecimal totalAmount = BigDecimal.ZERO;
         Order order = new Order();
@@ -158,23 +157,25 @@ public class OrderService {
         // Cập nhật tổng tiền đơn hàng
         order.setTotalAmount(totalAmount);
 
-        // Lưu Order và OrderItem vào Database
+        // Lưu Order vào MongoDB
         Order savedOrder = orderRepository.save(order);
 
         // Trả về kết quả thông qua OrderResponse
         return toOrderResponse(savedOrder);
     }
 
-    @Transactional
-    public OrderResponse updateStatus(Long id, String status) {
+    public OrderResponse updateStatus(String id, String status) {
         Order existing = orderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng với ID: " + id));
-        existing.setStatus(status.toUpperCase());
+        String targetStatus = status.trim().toUpperCase();
+        if ("CANCELLED".equals(targetStatus) && !"PENDING".equals(existing.getStatus()) && !"CANCELLED".equals(existing.getStatus())) {
+            throw new IllegalStateException("Chỉ có thể hủy đơn khi đơn hàng đang ở trạng thái PENDING (chưa pha chế).");
+        }
+        existing.setStatus(targetStatus);
         return toOrderResponse(orderRepository.save(existing));
     }
 
-    @Transactional
-    public void delete(Long id) {
+    public void delete(String id) {
         Order existing = orderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng với ID: " + id));
         orderRepository.delete(existing);

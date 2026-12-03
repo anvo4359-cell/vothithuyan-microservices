@@ -13,7 +13,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/shifts")
-@CrossOrigin(origins = "*")
 public class WorkShiftController {
 
     private final WorkShiftService workShiftService;

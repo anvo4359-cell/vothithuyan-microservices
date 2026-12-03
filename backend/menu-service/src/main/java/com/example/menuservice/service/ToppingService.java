@@ -1,5 +1,7 @@
 package com.example.menuservice.service;
 
+import com.example.menuservice.dto.ToppingRequest;
+import com.example.menuservice.dto.ToppingResponse;
 import com.example.menuservice.entity.Topping;
 import com.example.menuservice.exception.ResourceNotFoundException;
 import com.example.menuservice.repository.ToppingRepository;
@@ -17,41 +19,60 @@ public class ToppingService {
         this.toppingRepository = toppingRepository;
     }
 
-    public List<Topping> getAll() {
-        return toppingRepository.findAll();
+    private ToppingResponse toResponse(Topping topping) {
+        return new ToppingResponse(
+                topping.getId(),
+                topping.getName(),
+                topping.getPrice(),
+                topping.getInStock()
+        );
     }
 
-    public List<Topping> getInStockToppings() {
-        return toppingRepository.findByInStockTrue();
+    public List<ToppingResponse> getAll() {
+        return toppingRepository.findAll()
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
-    public Topping getById(Long id) {
-        return toppingRepository.findById(id)
+    public List<ToppingResponse> getInStockToppings() {
+        return toppingRepository.findByInStockTrue()
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public ToppingResponse getById(Long id) {
+        Topping topping = toppingRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy topping với ID: " + id));
+        return toResponse(topping);
     }
 
     @Transactional
-    public Topping create(Topping topping) {
-        if (topping.getInStock() == null) {
-            topping.setInStock(true);
-        }
-        return toppingRepository.save(topping);
+    public ToppingResponse create(ToppingRequest request) {
+        Topping topping = new Topping();
+        topping.setName(request.name().trim());
+        topping.setPrice(request.price());
+        topping.setInStock(request.inStock() != null ? request.inStock() : true);
+        return toResponse(toppingRepository.save(topping));
     }
 
     @Transactional
-    public Topping update(Long id, Topping updatedTopping) {
-        Topping existing = getById(id);
-        existing.setName(updatedTopping.getName());
-        existing.setPrice(updatedTopping.getPrice());
-        if (updatedTopping.getInStock() != null) {
-            existing.setInStock(updatedTopping.getInStock());
+    public ToppingResponse update(Long id, ToppingRequest request) {
+        Topping existing = toppingRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy topping với ID: " + id));
+        existing.setName(request.name().trim());
+        existing.setPrice(request.price());
+        if (request.inStock() != null) {
+            existing.setInStock(request.inStock());
         }
-        return toppingRepository.save(existing);
+        return toResponse(toppingRepository.save(existing));
     }
 
     @Transactional
     public void delete(Long id) {
-        Topping existing = getById(id);
+        Topping existing = toppingRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy topping với ID: " + id));
         toppingRepository.delete(existing);
     }
 }

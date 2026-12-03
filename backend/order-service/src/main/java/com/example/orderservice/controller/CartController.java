@@ -12,7 +12,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/carts")
-@CrossOrigin(origins = "*")
 public class CartController {
 
     private final CartService cartService;
@@ -27,7 +26,7 @@ public class CartController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Cart> getById(@PathVariable Long id) {
+    public ResponseEntity<Cart> getById(@PathVariable String id) {
         return ResponseEntity.ok(cartService.getById(id));
     }
 
@@ -42,21 +41,15 @@ public class CartController {
         return new ResponseEntity<>(updatedCart, HttpStatus.CREATED);
     }
 
-    @DeleteMapping("/items/{itemId}")
-    public ResponseEntity<Void> removeItem(@PathVariable Long itemId) {
-        cartService.removeItem(itemId);
+    @DeleteMapping("/session/{sessionId}/items/{itemId}")
+    public ResponseEntity<Void> removeItem(@PathVariable String sessionId, @PathVariable String itemId) {
+        cartService.removeItem(sessionId, itemId);
         return ResponseEntity.noContent().build();
     }
 
-    @DeleteMapping("/session/{sessionId}/clear")
+    @DeleteMapping("/session/{sessionId}")
     public ResponseEntity<Void> clearCart(@PathVariable String sessionId) {
         cartService.clearCart(sessionId);
-        return ResponseEntity.noContent().build();
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteCart(@PathVariable Long id) {
-        cartService.deleteCart(id);
         return ResponseEntity.noContent().build();
     }
 }

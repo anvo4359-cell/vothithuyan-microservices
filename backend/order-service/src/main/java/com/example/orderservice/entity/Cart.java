@@ -1,43 +1,40 @@
 package com.example.orderservice.entity;
 
-import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-@Entity
-@Table(name = "carts")
+@Document(collection = "carts")
 public class Cart {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
     @NotBlank(message = "Session ID hoặc mã khách hàng không được để trống")
-    @Column(name = "session_id", nullable = false, length = 100)
     private String sessionId;
 
-    @Column(name = "updated_at")
     private LocalDateTime updatedAt = LocalDateTime.now();
 
-    @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<CartItem> items = new ArrayList<>();
 
     public Cart() {
     }
 
-    public Cart(Long id, String sessionId) {
+    public Cart(String id, String sessionId) {
         this.id = id;
         this.sessionId = sessionId;
         this.updatedAt = LocalDateTime.now();
     }
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 
@@ -67,6 +64,5 @@ public class Cart {
 
     public void addItem(CartItem item) {
         items.add(item);
-        item.setCart(this);
     }
 }

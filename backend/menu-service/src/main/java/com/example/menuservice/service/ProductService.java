@@ -31,7 +31,8 @@ public class ProductService {
                 product.getBasePrice(),
                 product.getImageUrl(),
                 product.getCategory() != null ? product.getCategory().getId() : null,
-                product.getCategory() != null ? product.getCategory().getName() : null
+                product.getCategory() != null ? product.getCategory().getName() : null,
+                product.getActive()
         );
     }
 
@@ -72,11 +73,11 @@ public class ProductService {
     @Transactional
     public ProductResponse create(ProductRequest request) {
         Product product = new Product();
-        product.setName(request.name());
+        product.setName(request.name().trim());
         product.setDescription(request.description());
         product.setBasePrice(request.price());
         product.setImageUrl(request.imageUrl());
-        product.setActive(true);
+        product.setActive(request.active() != null ? request.active() : true);
 
         if (request.categoryId() != null) {
             Category category = categoryRepository.findById(request.categoryId())
@@ -90,10 +91,13 @@ public class ProductService {
     public ProductResponse update(Long id, ProductRequest request) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sản phẩm: " + id));
-        product.setName(request.name());
+        product.setName(request.name().trim());
         product.setDescription(request.description());
         product.setBasePrice(request.price());
         product.setImageUrl(request.imageUrl());
+        if (request.active() != null) {
+            product.setActive(request.active());
+        }
 
         if (request.categoryId() != null) {
             Category category = categoryRepository.findById(request.categoryId())

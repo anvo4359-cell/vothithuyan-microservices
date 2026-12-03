@@ -47,35 +47,35 @@ public class OrderController {
     }
 
     @GetMapping("/{id}")
-    public OrderResponse getById(@PathVariable Long id) {
+    public OrderResponse getById(@PathVariable String id) {
         return orderService.getById(id);
     }
 
     @GetMapping("/code/{orderCode}")
-    public OrderResponse getByCode(@PathVariable String orderCode) {
+    public OrderResponse getByOrderCode(@PathVariable String orderCode) {
         return orderService.getByOrderCode(orderCode);
     }
 
-    // Endpoint tạo đơn hàng liên Microservice (Câu C - Lab 03)
+    // Endpoint tạo đơn hàng liên Microservice (Câu C)
     @PostMapping
     public ResponseEntity<OrderResponse> createOrder(@Valid @RequestBody OrderRequest request) {
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(orderService.createOrder(request));
+        OrderResponse createdOrder = orderService.createOrder(request);
+        return new ResponseEntity<>(createdOrder, HttpStatus.CREATED);
     }
 
     @PatchMapping("/{id}/status")
-    public ResponseEntity<OrderResponse> updateStatus(@PathVariable Long id, @RequestBody Map<String, String> statusBody) {
-        String newStatus = statusBody.get("status");
+    public ResponseEntity<OrderResponse> updateStatus(
+            @PathVariable String id,
+            @RequestBody Map<String, String> statusMap) {
+        String newStatus = statusMap.get("status");
         if (newStatus == null || newStatus.trim().isEmpty()) {
             return ResponseEntity.badRequest().build();
         }
-        OrderResponse updated = orderService.updateStatus(id, newStatus.trim());
-        return ResponseEntity.ok(updated);
+        return ResponseEntity.ok(orderService.updateStatus(id, newStatus));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable String id) {
         orderService.delete(id);
         return ResponseEntity.noContent().build();
     }

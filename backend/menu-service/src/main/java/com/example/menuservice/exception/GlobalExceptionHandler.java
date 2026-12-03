@@ -1,5 +1,6 @@
 package com.example.menuservice.exception;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -33,5 +34,21 @@ public class GlobalExceptionHandler {
                         "message", "Dữ liệu không hợp lệ",
                         "errors", errors
                 ));
+    }
+
+    // Xử lý lỗi tham số không hợp lệ
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<?> handleBadRequest(IllegalArgumentException ex) {
+        return ResponseEntity
+                .badRequest()
+                .body(Map.of("message", ex.getMessage()));
+    }
+
+    // Xử lý lỗi ràng buộc dữ liệu (ví dụ xóa danh mục đang có sản phẩm)
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<?> handleDataIntegrity(DataIntegrityViolationException ex) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(Map.of("message", "Không thể thực hiện thao tác do dữ liệu đang được liên kết hoặc bị trùng lặp."));
     }
 }

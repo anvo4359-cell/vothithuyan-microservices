@@ -1,5 +1,7 @@
 package com.example.menuservice.service;
 
+import com.example.menuservice.dto.RecipeItemRequest;
+import com.example.menuservice.dto.RecipeItemResponse;
 import com.example.menuservice.entity.Product;
 import com.example.menuservice.entity.RecipeItem;
 import com.example.menuservice.exception.ResourceNotFoundException;
@@ -21,48 +23,74 @@ public class RecipeItemService {
         this.productRepository = productRepository;
     }
 
-    public List<RecipeItem> getAll() {
-        return recipeItemRepository.findAll();
+    private RecipeItemResponse toResponse(RecipeItem item) {
+        return new RecipeItemResponse(
+                item.getId(),
+                item.getIngredientName(),
+                item.getQuantity(),
+                item.getUnit(),
+                item.getNotes(),
+                item.getProduct() != null ? item.getProduct().getId() : null,
+                item.getProduct() != null ? item.getProduct().getName() : null
+        );
     }
 
-    public List<RecipeItem> getByProductId(Long productId) {
-        return recipeItemRepository.findByProductId(productId);
+    public List<RecipeItemResponse> getAll() {
+        return recipeItemRepository.findAll()
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
-    public RecipeItem getById(Long id) {
-        return recipeItemRepository.findById(id)
+    public List<RecipeItemResponse> getByProductId(Long productId) {
+        return recipeItemRepository.findByProductId(productId)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public RecipeItemResponse getById(Long id) {
+        RecipeItem item = recipeItemRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy công thức với ID: " + id));
+        return toResponse(item);
     }
 
     @Transactional
-    public RecipeItem create(RecipeItem recipeItem) {
-        if (recipeItem.getProduct() == null || recipeItem.getProduct().getId() == null) {
-            throw new IllegalArgumentException("Công thức pha chế bắt buộc phải gán cho một món cụ thể (product_id)");
-        }
-        Product product = productRepository.findById(recipeItem.getProduct().getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy món với ID: " + recipeItem.getProduct().getId()));
-        recipeItem.setProduct(product);
-        return recipeItemRepository.save(recipeItem);
+    public RecipeItemResponse create(RecipeItemRequest request) {
+        Product product = productRepository.findById(request.productId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy món với ID: " + request.productId()));
+
+        RecipeItem item = new RecipeItem();
+        item.setIngredientName(request.ingredientName().trim());
+        item.setQuantity(request.quantity());
+        item.setUnit(request.unit().trim());
+        item.setNotes(request.notes());
+        item.setProduct(product);
+
+        return toResponse(recipeItemRepository.save(item));
     }
 
     @Transactional
-    public RecipeItem update(Long id, RecipeItem updatedItem) {
-        RecipeItem existing = getById(id);
-        existing.setIngredientName(updatedItem.getIngredientName());
-        existing.setQuantity(updatedItem.getQuantity());
-        existing.setUnit(updatedItem.getUnit());
-        existing.setNotes(updatedItem.getNotes());
-        if (updatedItem.getProduct() != null && updatedItem.getProduct().getId() != null) {
-            Product product = productRepository.findById(updatedItem.getProduct().getId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy món với ID: " + updatedItem.getProduct().getId()));
-            existing.setProduct(product);
-        }
-        return recipeItemRepository.save(existing);
+    public RecipeItemResponse update(Long id, RecipeItemRequest request) {
+        RecipeItem existing = recipeItemRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy công thức với ID: " + id));
+
+        Product product = productRepository.findById(request.productId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy món với ID: " + request.productId()));
+
+        existing.setIngredientName(request.ingredientName().trim());
+        existing.setQuantity(request.quantity());
+        existing.setUnit(request.unit().trim());
+        existing.setNotes(request.notes());
+        existing.setProduct(product);
+
+        return toResponse(recipeItemRepository.save(existing));
     }
 
     @Transactional
     public void delete(Long id) {
-        RecipeItem existing = getById(id);
+        RecipeItem existing = recipeItemRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy công thức với ID: " + id));
         recipeItemRepository.delete(existing);
     }
 }

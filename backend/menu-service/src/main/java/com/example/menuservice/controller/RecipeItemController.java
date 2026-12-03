@@ -1,6 +1,7 @@
 package com.example.menuservice.controller;
 
-import com.example.menuservice.entity.RecipeItem;
+import com.example.menuservice.dto.RecipeItemRequest;
+import com.example.menuservice.dto.RecipeItemResponse;
 import com.example.menuservice.service.RecipeItemService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -11,7 +12,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/recipes")
-@CrossOrigin(origins = "*")
 public class RecipeItemController {
 
     private final RecipeItemService recipeItemService;
@@ -21,27 +21,27 @@ public class RecipeItemController {
     }
 
     @GetMapping
-    public ResponseEntity<List<RecipeItem>> getAll(@RequestParam(required = false) Long productId) {
+    public List<RecipeItemResponse> getAll(@RequestParam(required = false) Long productId) {
         if (productId != null) {
-            return ResponseEntity.ok(recipeItemService.getByProductId(productId));
+            return recipeItemService.getByProductId(productId);
         }
-        return ResponseEntity.ok(recipeItemService.getAll());
+        return recipeItemService.getAll();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<RecipeItem> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(recipeItemService.getById(id));
+    public RecipeItemResponse getById(@PathVariable Long id) {
+        return recipeItemService.getById(id);
     }
 
     @PostMapping
-    public ResponseEntity<RecipeItem> create(@Valid @RequestBody RecipeItem recipeItem) {
-        RecipeItem created = recipeItemService.create(recipeItem);
+    public ResponseEntity<RecipeItemResponse> create(@Valid @RequestBody RecipeItemRequest request) {
+        RecipeItemResponse created = recipeItemService.create(request);
         return new ResponseEntity<>(created, HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<RecipeItem> update(@PathVariable Long id, @Valid @RequestBody RecipeItem recipeItem) {
-        RecipeItem updated = recipeItemService.update(id, recipeItem);
+    public ResponseEntity<RecipeItemResponse> update(@PathVariable Long id, @Valid @RequestBody RecipeItemRequest request) {
+        RecipeItemResponse updated = recipeItemService.update(id, request);
         return ResponseEntity.ok(updated);
     }
 

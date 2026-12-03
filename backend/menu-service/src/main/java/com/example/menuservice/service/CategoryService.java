@@ -23,7 +23,8 @@ public class CategoryService {
         return new CategoryResponse(
                 category.getId(),
                 category.getName(),
-                category.getDescription()
+                category.getDescription(),
+                category.getActive()
         );
     }
 
@@ -50,9 +51,9 @@ public class CategoryService {
     @Transactional
     public CategoryResponse create(CategoryRequest request) {
         Category category = new Category();
-        category.setName(request.name());
+        category.setName(request.name().trim());
         category.setDescription(request.description());
-        category.setActive(true);
+        category.setActive(request.active() != null ? request.active() : true);
         return toResponse(categoryRepository.save(category));
     }
 
@@ -60,8 +61,11 @@ public class CategoryService {
     public CategoryResponse update(Long id, CategoryRequest request) {
         Category existing = categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy danh mục với ID: " + id));
-        existing.setName(request.name());
+        existing.setName(request.name().trim());
         existing.setDescription(request.description());
+        if (request.active() != null) {
+            existing.setActive(request.active());
+        }
         return toResponse(categoryRepository.save(existing));
     }
 

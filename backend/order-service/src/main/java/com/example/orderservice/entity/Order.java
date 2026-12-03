@@ -1,63 +1,53 @@
 package com.example.orderservice.entity;
 
-import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-@Entity
-@Table(name = "orders")
+@Document(collection = "orders")
 public class Order {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
-    @Column(name = "order_code", unique = true, length = 50)
     private String orderCode;
 
     @NotBlank(message = "Tên khách hàng không được để trống")
     @Size(max = 100, message = "Tên khách hàng tối đa 100 ký tự")
-    @Column(name = "customer_name", nullable = false, length = 100)
     private String customerName;
 
     @NotBlank(message = "Số điện thoại không được để trống")
     @Size(max = 20, message = "Số điện thoại tối đa 20 ký tự")
-    @Column(name = "customer_phone", nullable = false, length = 20)
     private String customerPhone;
 
-    @Column(name = "delivery_address", length = 255)
     private String deliveryAddress;
 
-    @Column(name = "branch_id")
     private Long branchId;
 
     @NotNull(message = "Tổng tiền không được để trống")
     @DecimalMin(value = "0.0", message = "Tổng tiền phải lớn hơn hoặc bằng 0")
-    @Column(name = "total_amount", nullable = false, precision = 12, scale = 2)
     private BigDecimal totalAmount;
 
-    @Column(nullable = false, length = 30)
     private String status = "PENDING"; // PENDING, PREPARING, DELIVERING, COMPLETED, CANCELLED
 
-    @Column(name = "payment_method", length = 30)
     private String paymentMethod = "COD"; // COD, VNPAY, MOMO
 
-    @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<OrderItem> items = new ArrayList<>();
 
     public Order() {
     }
 
-    public Order(Long id, String orderCode, String customerName, String customerPhone, String deliveryAddress, Long branchId, BigDecimal totalAmount, String status, String paymentMethod) {
+    public Order(String id, String orderCode, String customerName, String customerPhone, String deliveryAddress, Long branchId, BigDecimal totalAmount, String status, String paymentMethod) {
         this.id = id;
         this.orderCode = orderCode;
         this.customerName = customerName;
@@ -70,11 +60,11 @@ public class Order {
         this.createdAt = LocalDateTime.now();
     }
 
-    public Long getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(String id) {
         this.id = id;
     }
 
@@ -160,6 +150,5 @@ public class Order {
 
     public void addItem(OrderItem item) {
         items.add(item);
-        item.setOrder(this);
     }
 }

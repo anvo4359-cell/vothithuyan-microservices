@@ -12,7 +12,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/kitchen/tickets")
-@CrossOrigin(origins = "*")
 public class KitchenTicketController {
 
     private final KitchenTicketService kitchenTicketService;

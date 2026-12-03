@@ -1,6 +1,7 @@
 package com.example.menuservice.controller;
 
-import com.example.menuservice.entity.Topping;
+import com.example.menuservice.dto.ToppingRequest;
+import com.example.menuservice.dto.ToppingResponse;
 import com.example.menuservice.service.ToppingService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -11,7 +12,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/toppings")
-@CrossOrigin(origins = "*")
 public class ToppingController {
 
     private final ToppingService toppingService;
@@ -21,27 +21,27 @@ public class ToppingController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Topping>> getAll(@RequestParam(required = false) Boolean inStockOnly) {
+    public List<ToppingResponse> getAll(@RequestParam(required = false) Boolean inStockOnly) {
         if (Boolean.TRUE.equals(inStockOnly)) {
-            return ResponseEntity.ok(toppingService.getInStockToppings());
+            return toppingService.getInStockToppings();
         }
-        return ResponseEntity.ok(toppingService.getAll());
+        return toppingService.getAll();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Topping> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(toppingService.getById(id));
+    public ToppingResponse getById(@PathVariable Long id) {
+        return toppingService.getById(id);
     }
 
     @PostMapping
-    public ResponseEntity<Topping> create(@Valid @RequestBody Topping topping) {
-        Topping created = toppingService.create(topping);
+    public ResponseEntity<ToppingResponse> create(@Valid @RequestBody ToppingRequest request) {
+        ToppingResponse created = toppingService.create(request);
         return new ResponseEntity<>(created, HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Topping> update(@PathVariable Long id, @Valid @RequestBody Topping topping) {
-        Topping updated = toppingService.update(id, topping);
+    public ResponseEntity<ToppingResponse> update(@PathVariable Long id, @Valid @RequestBody ToppingRequest request) {
+        ToppingResponse updated = toppingService.update(id, request);
         return ResponseEntity.ok(updated);
     }
 

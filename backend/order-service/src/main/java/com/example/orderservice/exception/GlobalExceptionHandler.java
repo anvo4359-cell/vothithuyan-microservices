@@ -37,6 +37,14 @@ public class GlobalExceptionHandler {
                 ));
     }
 
+    // Xử lý lỗi nghiệp vụ (ví dụ hủy đơn khi đã pha chế)
+    @ExceptionHandler({IllegalStateException.class, IllegalArgumentException.class})
+    public ResponseEntity<?> handleBusinessRule(RuntimeException ex) {
+        return ResponseEntity
+                .badRequest()
+                .body(Map.of("message", ex.getMessage()));
+    }
+
     // Bổ sung xử lý lỗi không thể kết nối đến Service phụ thuộc (503)
     @ExceptionHandler(ResourceAccessException.class)
     public ResponseEntity<?> handleServiceUnavailable(ResourceAccessException ex) {
