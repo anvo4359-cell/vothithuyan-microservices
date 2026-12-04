@@ -1,44 +1,65 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 
-export default function Header({ cartCount = 0 }) {
+export default function Header({ cartCount = 0, onOpenCart }) {
   return (
-    <header style={{
-      background: "linear-gradient(135deg, #6b4423, #a0522d)",
-      color: "white",
-      padding: "16px 32px",
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
-      position: "sticky",
-      top: 0,
-      zIndex: 100
-    }}>
-      <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-        <span style={{ fontSize: "28px" }}>🧋</span>
-        <Link to="/" style={{ color: "white", textDecoration: "none", fontSize: "20px", fontWeight: "bold" }}>
-          BOBA TEA - Đặt Món Online
-        </Link>
-      </div>
+    <header className="cl-header">
+      <Link to="/" className="cl-brand-link">
+        <img
+          src="/images/boba-cup.jpg"
+          alt="BoBa Milk Tea"
+          className="cl-brand-mark"
+        />
+        <div>
+          <div className="cl-brand-title">BoBa Milk Tea</div>
+          <div className="cl-brand-tag">Artisanal Tea House</div>
+        </div>
+      </Link>
 
-      <nav style={{ display: "flex", gap: "24px", alignItems: "center" }}>
-        <Link to="/" style={{ color: "white", textDecoration: "none", fontWeight: 500 }}>Trang chủ</Link>
-        <Link to="/products" style={{ color: "white", textDecoration: "none", fontWeight: 500 }}>Thực đơn</Link>
-        <Link to="/products" style={{
-          background: "#ffcc00",
-          color: "#333",
-          padding: "8px 16px",
-          borderRadius: "20px",
-          textDecoration: "none",
-          fontWeight: "bold",
-          display: "flex",
-          alignItems: "center",
-          gap: "8px"
-        }}>
-          🛒 Giỏ hàng ({cartCount})
+      <nav className="cl-nav">
+        <NavLink
+          to="/"
+          end
+          className={({ isActive }) => `cl-nav-link${isActive ? " active" : ""}`}
+        >
+          Trang chủ
+        </NavLink>
+        <NavLink
+          to="/products"
+          className={({ isActive }) => `cl-nav-link${isActive ? " active" : ""}`}
+        >
+          Thực đơn
+        </NavLink>
+        <NavLink
+          to="/orders"
+          className={({ isActive }) => `cl-nav-link${isActive ? " active" : ""}`}
+        >
+          Tra cứu đơn hàng
+        </NavLink>
+
+        <Link to="/admin" className="cl-admin-pill">
+          Quản trị
         </Link>
-        <Link to="/admin" style={{ color: "#ffd2a0", textDecoration: "none", fontSize: "14px" }}>Quản trị (Admin)</Link>
+
+        <button
+          type="button"
+          onClick={onOpenCart}
+          className="cl-cart-pill"
+        >
+          <span>Giỏ hàng</span>
+          <span
+            style={{
+              background: "#1b1410",
+              color: "#f4e5d4",
+              borderRadius: "999px",
+              padding: "1px 8px",
+              fontSize: "11.5px",
+              fontWeight: 700
+            }}
+          >
+            {cartCount}
+          </span>
+        </button>
       </nav>
     </header>
   );
