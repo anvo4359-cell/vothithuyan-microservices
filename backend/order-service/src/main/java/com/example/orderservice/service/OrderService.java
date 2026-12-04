@@ -1,6 +1,7 @@
 package com.example.orderservice.service;
 
 import com.example.orderservice.client.ProductClient;
+import com.example.orderservice.dto.OrderCreatedEvent;
 import com.example.orderservice.dto.OrderItemRequest;
 import com.example.orderservice.dto.OrderItemResponse;
 import com.example.orderservice.dto.OrderRequest;
@@ -9,6 +10,7 @@ import com.example.orderservice.dto.ProductResponse;
 import com.example.orderservice.entity.Order;
 import com.example.orderservice.entity.OrderItem;
 import com.example.orderservice.exception.ResourceNotFoundException;
+import com.example.orderservice.messaging.OrderEventProducer;
 import com.example.orderservice.repository.OrderRepository;
 import org.springframework.stereotype.Service;
 
@@ -23,10 +25,12 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final ProductClient productClient;
+    private final OrderEventProducer orderEventProducer;
 
-    public OrderService(OrderRepository orderRepository, ProductClient productClient) {
+    public OrderService(OrderRepository orderRepository, ProductClient productClient, OrderEventProducer orderEventProducer) {
         this.orderRepository = orderRepository;
         this.productClient = productClient;
+        this.orderEventProducer = orderEventProducer;
     }
 
     public ProductResponse getProduct(Long productId) {
@@ -159,6 +163,27 @@ public class OrderService {
 
         // Lưu Order vào MongoDB
         Order savedOrder = orderRepository.save(order);
+
+        // Gửi sự kiện bất đồng bộ qua RabbitMQ sang Kitchen Service (Câu D - Lab 04)
+        List<OrderCreatedEvent.OrderItemEvent> itemEvents = savedOrder.getItems().stream()
+                .map(i -> new OrderCreatedEvent.OrderItemEvent(
+                        i.getProductName(),
+                        i.getSize(),
+                        i.getSugarLevel(),
+                        i.getIceLevel(),
+                        i.getToppings(),
+                        i.getQuantity()
+                ))
+                .toList();
+
+        OrderCreatedEvent event = new OrderCreatedEvent(
+                savedOrder.getOrderCode(),
+                savedOrder.getBranchId(),
+                savedOrder.getCustomerName(),
+                savedOrder.getTotalAmount(),
+                itemEvents
+        );
+        orderEventProducer.sendOrderCreatedEvent(event);
 
         // Trả về kết quả thông qua OrderResponse
         return toOrderResponse(savedOrder);
